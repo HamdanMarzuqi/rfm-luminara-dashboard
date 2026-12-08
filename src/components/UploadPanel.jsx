@@ -86,7 +86,7 @@ export default function UploadPanel({
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className={`mt-7 rounded-2xl border-2 border-dashed bg-[var(--color-surface)] p-6 sm:p-8 transition-colors ${
+                className={`soft-surface-interactive mt-7 rounded-2xl border-2 border-dashed bg-[var(--color-surface)] p-6 sm:p-8 ${
                   isDragging
                     ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
                     : 'border-[var(--color-rule-strong)] hover:border-[var(--color-accent)]'
@@ -125,7 +125,7 @@ export default function UploadPanel({
                     type="button"
                     disabled={loading}
                     onClick={() => replaceInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+                    className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
                   >
                     <FileSpreadsheet className="h-4 w-4" />
                     {loading ? 'Memproses RME...' : 'Pilih File Excel RME'}
@@ -168,7 +168,7 @@ export default function UploadPanel({
             </div>
 
             {/* Right column: 8-segment framework reference */}
-            <aside className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6 lg:col-span-5">
+            <aside className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6 lg:col-span-5">
               <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-3.5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">
@@ -218,7 +218,7 @@ export default function UploadPanel({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
+      <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-hover)]">
@@ -262,7 +262,7 @@ export default function UploadPanel({
               type="button"
               disabled={loading}
               onClick={() => mergeInputRef.current?.click()}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+              className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
               Gabung File RME
@@ -271,7 +271,7 @@ export default function UploadPanel({
               type="button"
               disabled={loading}
               onClick={() => replaceInputRef.current?.click()}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-60"
+              className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-60"
             >
               <RefreshCw className="h-4 w-4" />
               Ganti Data Aktif
@@ -279,7 +279,7 @@ export default function UploadPanel({
             <button
               type="button"
               onClick={onClearDataset}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3.5 py-2 text-sm font-medium text-[var(--color-muted)] transition-colors hover:border-red-300 hover:text-red-700"
+              className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3.5 py-2 text-sm font-medium text-[var(--color-muted)] hover:border-red-300 hover:text-red-700"
             >
               <Trash2 className="h-4 w-4" />
               Kosongkan
@@ -317,7 +317,7 @@ export default function UploadPanel({
       </div>
 
       {/* Auto-cleansing transparency */}
-      <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
+      <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
         <h3 className="text-lg font-semibold text-[var(--color-ink)]">
           Ringkasan Pembersihan Data Otomatis (Auto-Cleansing)
         </h3>

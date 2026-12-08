@@ -21,7 +21,7 @@ export default function ThresholdControls({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 sm:p-5">
+      <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--color-rule)]">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[var(--color-accent)]" />
@@ -34,7 +34,7 @@ export default function ThresholdControls({
               <button
                 type="button"
                 onClick={onResetThresholds}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+                className="soft-fade-in btn-tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset Otomatis
@@ -65,7 +65,7 @@ export default function ThresholdControls({
               type="date"
               value={referenceDate}
               onChange={(e) => e.target.value && onChangeReferenceDate(e.target.value)}
-              className="tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)]"
             />
             <p className="mt-1 text-[11px] text-[var(--color-muted)]">
               Bawaan: tanggal kunjungan terakhir di RME.
@@ -89,7 +89,7 @@ export default function ThresholdControls({
                 const val = Math.max(1, parseInt(e.target.value, 10) || 1);
                 onChangeThresholds({ ...thresholds, recencyDays: val });
               }}
-              className="tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)]"
             />
             <p className="mt-1 text-[11px] text-[var(--color-muted)]">
               &gt; {thresholds.recencyDays} hari masuk kategori R Rendah.
@@ -113,7 +113,7 @@ export default function ThresholdControls({
                 const val = Math.max(1, parseInt(e.target.value, 10) || 1);
                 onChangeThresholds({ ...thresholds, frequencyMin: val });
               }}
-              className="tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)]"
             />
             <p className="mt-1 text-[11px] text-[var(--color-muted)]">
               &lt; {thresholds.frequencyMin}x masuk kategori F Rendah.
@@ -137,7 +137,7 @@ export default function ThresholdControls({
                 const val = Math.max(0, parseInt(e.target.value, 10) || 0);
                 onChangeThresholds({ ...thresholds, monetaryMin: val });
               }}
-              className="tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft tabular-nums-mono mt-1.5 w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-sm text-[var(--color-ink)]"
             />
             <p className="mt-1 text-[11px] text-[var(--color-muted)]">
               Bawaan otomatis: median belanja pasien.

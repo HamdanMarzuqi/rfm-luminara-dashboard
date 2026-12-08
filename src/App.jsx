@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutGrid,
   Users,
@@ -6,6 +6,7 @@ import {
   Database,
   Menu,
   X,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   aggregatePatientsFromVisits,
@@ -37,6 +38,28 @@ export default function App() {
 
   const [customThresholds, setCustomThresholds] = useState(null);
   const [customReferenceDate, setCustomReferenceDate] = useState('');
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const navContainerRef = useRef(null);
+  const navBtnRefs = useRef({});
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, ready: false });
+
+  const showToast = useCallback((message) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), message });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const aggregated = useMemo(
     () => aggregatePatientsFromVisits(dataset?.visits || []),
@@ -45,6 +68,34 @@ export default function App() {
 
   const hasData = aggregated.patients.length > 0;
   const referenceDate = customReferenceDate || aggregated.maxDate || new Date().toISOString().slice(0, 10);
+
+  const updateNavIndicator = useCallback(() => {
+    const container = navContainerRef.current;
+    const activeEl = navBtnRefs.current[activeTab];
+    if (!container || !activeEl) return;
+    const cRect = container.getBoundingClientRect();
+    const bRect = activeEl.getBoundingClientRect();
+    setIndicatorStyle({
+      left: bRect.left - cRect.left,
+      width: bRect.width,
+      ready: true,
+    });
+  }, [activeTab]);
+
+  useLayoutEffect(() => {
+    if (!hasData) return;
+    updateNavIndicator();
+    window.addEventListener('resize', updateNavIndicator);
+    return () => window.removeEventListener('resize', updateNavIndicator);
+  }, [hasData, updateNavIndicator]);
+
+  const switchTab = useCallback((tabId) => {
+    setActiveTab(tabId);
+    setMobileMenuOpen(false);
+    if (window.scrollY > 140) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   const defaultThresholds = useMemo(
     () => computeDefaultThresholds(aggregated.patients, referenceDate, aggregated.spanDays),
@@ -64,7 +115,7 @@ export default function App() {
     setCustomReferenceDate('');
     setSelectedSegment('ALL');
     setSelectedPatient(null);
-    setActiveTab('overview');
+    switchTab('overview');
   };
 
   const handleMergeDataset = (incoming) => {
@@ -80,17 +131,18 @@ export default function App() {
     setCustomReferenceDate('');
     setSelectedSegment('ALL');
     setSelectedPatient(null);
-    setActiveTab('datasource');
+    switchTab('datasource');
   };
 
   const handleSelectSegment = (segKey) => {
     setSelectedSegment(segKey);
-    setActiveTab('patients');
+    switchTab('patients');
   };
 
   const handleResetThresholds = () => {
     setCustomThresholds(null);
     setCustomReferenceDate('');
+    showToast('Ambang batas RFM dikembalikan ke rekomendasi otomatis.');
   };
 
   return (
@@ -117,19 +169,36 @@ export default function App() {
 
           {hasData && (
             <>
-              <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+              <nav
+                ref={navContainerRef}
+                className="relative hidden items-center gap-1 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-1 md:flex"
+                aria-label="Navigasi utama"
+              >
+                <span
+                  aria-hidden="true"
+                  className="nav-indicator pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-[var(--color-surface)] shadow-xs ring-1 ring-[var(--color-accent-border)]"
+                  style={{
+                    width: indicatorStyle.width,
+                    transform: `translateX(${indicatorStyle.left}px)`,
+                    opacity: indicatorStyle.ready ? 1 : 0,
+                  }}
+                />
                 {NAV_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      ref={(el) => {
+                        navBtnRefs.current[tab.id] = el;
+                      }}
                       type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      onClick={() => switchTab(tab.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`btn-tactile relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
                         active
-                          ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-hover)]'
-                          : 'text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]'
+                          ? 'text-[var(--color-accent-hover)]'
+                          : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -148,8 +217,9 @@ export default function App() {
               <button
                 type="button"
                 aria-label="Buka menu navigasi"
+                aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="inline-flex items-center justify-center rounded-lg border border-[var(--color-rule)] p-2 text-[var(--color-ink)] md:hidden"
+                className="btn-tactile inline-flex items-center justify-center rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-2 text-[var(--color-ink)] hover:border-[var(--color-accent-border)] md:hidden"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -158,42 +228,47 @@ export default function App() {
         </div>
 
         {/* Mobile navigation drawer */}
-        {hasData && mobileMenuOpen && (
-          <div className="border-t border-[var(--color-rule)] bg-[var(--color-surface)] px-4 py-3 md:hidden">
-            <div className="grid grid-cols-2 gap-2">
-              {NAV_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${
-                      active
-                        ? 'bg-[var(--color-accent)] text-white'
-                        : 'border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-soft)]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {tab.label}
-                  </button>
-                );
-              })}
+        {hasData && (
+          <div
+            className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out md:hidden ${
+              mobileMenuOpen ? 'grid-rows-[1fr] opacity-100 border-t border-[var(--color-rule)]' : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className="min-h-0 bg-[var(--color-surface)] px-4">
+              <div className="py-3">
+                <div className="grid grid-cols-2 gap-2">
+                  {NAV_TABS.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => switchTab(tab.id)}
+                        className={`btn-tactile inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${
+                          active
+                            ? 'bg-[var(--color-accent)] text-white shadow-xs'
+                            : 'border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-soft)]'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="tabular-nums-mono mt-2.5 text-center text-[11px] text-[var(--color-muted)]">
+                  Periode RME: {formatDateRange(aggregated.minDate, aggregated.maxDate)}
+                </p>
+              </div>
             </div>
-            <p className="tabular-nums-mono mt-2.5 text-center text-[11px] text-[var(--color-muted)]">
-              Periode RME: {formatDateRange(aggregated.minDate, aggregated.maxDate)}
-            </p>
           </div>
         )}
       </header>
 
       {/* Main Content */}
       {!hasData ? (
-        <main>
+        <main className="view-enter">
           <UploadPanel
             dataset={dataset}
             dateRange={{ minDate: aggregated.minDate, maxDate: aggregated.maxDate }}
@@ -215,44 +290,49 @@ export default function App() {
               onChangeThresholds={setCustomThresholds}
               onChangeReferenceDate={setCustomReferenceDate}
               onResetThresholds={handleResetThresholds}
-              onOpenMerge={() => setActiveTab('datasource')}
+              onOpenMerge={() => switchTab('datasource')}
             />
           )}
 
-          {activeTab === 'overview' && (
-            <SegmentOverview
-              analytics={analytics}
-              onSelectSegment={handleSelectSegment}
-            />
-          )}
+          <div key={activeTab} className="view-enter">
+            {activeTab === 'overview' && (
+              <SegmentOverview
+                analytics={analytics}
+                onSelectSegment={handleSelectSegment}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeTab === 'patients' && (
-            <PatientTable
-              patients={analytics.patients}
-              segmentStats={analytics.segmentStats}
-              selectedSegment={selectedSegment}
-              onChangeSegment={setSelectedSegment}
-              onSelectPatient={setSelectedPatient}
-            />
-          )}
+            {activeTab === 'patients' && (
+              <PatientTable
+                patients={analytics.patients}
+                segmentStats={analytics.segmentStats}
+                selectedSegment={selectedSegment}
+                onChangeSegment={setSelectedSegment}
+                onSelectPatient={setSelectedPatient}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeTab === 'strategy' && (
-            <StrategyPlaybook
-              segmentStats={analytics.segmentStats}
-              onSelectSegment={handleSelectSegment}
-            />
-          )}
+            {activeTab === 'strategy' && (
+              <StrategyPlaybook
+                segmentStats={analytics.segmentStats}
+                onSelectSegment={handleSelectSegment}
+                onNotify={showToast}
+              />
+            )}
 
-          {activeTab === 'datasource' && (
-            <UploadPanel
-              dataset={dataset}
-              dateRange={{ minDate: aggregated.minDate, maxDate: aggregated.maxDate }}
-              patientCount={aggregated.patients.length}
-              onReplaceDataset={handleReplaceDataset}
-              onMergeDataset={handleMergeDataset}
-              onClearDataset={handleClearDataset}
-            />
-          )}
+            {activeTab === 'datasource' && (
+              <UploadPanel
+                dataset={dataset}
+                dateRange={{ minDate: aggregated.minDate, maxDate: aggregated.maxDate }}
+                patientCount={aggregated.patients.length}
+                onReplaceDataset={handleReplaceDataset}
+                onMergeDataset={handleMergeDataset}
+                onClearDataset={handleClearDataset}
+              />
+            )}
+          </div>
         </main>
       )}
 
@@ -268,6 +348,19 @@ export default function App() {
         patient={selectedPatient}
         onClose={() => setSelectedPatient(null)}
       />
+
+      {/* Soft confirmation toast */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          className="toast-enter fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border border-[var(--color-accent-border)] bg-[var(--color-surface)] px-4 py-3 text-xs font-medium text-[var(--color-ink)] shadow-lg"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }

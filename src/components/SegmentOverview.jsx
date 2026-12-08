@@ -43,7 +43,7 @@ function SegmentTooltip({ active, payload }) {
   );
 }
 
-export default function SegmentOverview({ analytics, onSelectSegment }) {
+export default function SegmentOverview({ analytics, onSelectSegment, onNotify }) {
   const {
     totalPatients,
     totalRevenue,
@@ -66,7 +66,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
     <div className="space-y-6">
       {/* Stat-Led KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
+        <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--color-muted)]">Total Pasien Unik (RM)</span>
             <Users className="h-4 w-4 text-[var(--color-accent)]" />
@@ -79,7 +79,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
+        <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--color-muted)]">Total Omzet Pasien</span>
             <Wallet className="h-4 w-4 text-[var(--color-accent)]" />
@@ -92,7 +92,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] p-5">
+        <div className="soft-surface rounded-2xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[var(--color-accent-hover)]">Pasien Champion</span>
             <Award className="h-4 w-4 text-[var(--color-accent)]" />
@@ -106,7 +106,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
+        <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[var(--color-ink-soft)]">At Risk &amp; Hibernating (Bernilai)</span>
             <AlertTriangle className="h-4 w-4" style={{ color: 'oklch(54% 0.17 32)' }} />
@@ -122,7 +122,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
 
       {/* Asymmetric Charts Row: Patient Count vs Revenue Contribution */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 lg:col-span-6">
+        <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 lg:col-span-6">
           <div className="mb-4 flex items-baseline justify-between gap-2">
             <div>
               <h3 className="text-lg font-semibold text-[var(--color-ink)]">
@@ -165,7 +165,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 lg:col-span-6">
+        <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 lg:col-span-6">
           <div className="mb-4 flex items-baseline justify-between gap-2">
             <div>
               <h3 className="text-lg font-semibold text-[var(--color-ink)]">
@@ -230,7 +230,7 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
           {segmentStats.map((seg) => (
             <article
               key={seg.key}
-              className="flex flex-col justify-between rounded-2xl border bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-accent)]"
+              className="soft-surface-interactive group flex flex-col justify-between rounded-2xl border bg-[var(--color-surface)] p-4 hover:border-[var(--color-accent)]"
               style={{ borderColor: seg.count > 0 ? seg.border : 'var(--color-rule)' }}
             >
               <div>
@@ -278,21 +278,20 @@ export default function SegmentOverview({ analytics, onSelectSegment }) {
                 <button
                   type="button"
                   onClick={() => onSelectSegment(seg.key)}
-                  className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-[var(--color-accent-hover)] hover:underline"
+                  className="btn-tactile inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-[var(--color-accent-hover)] hover:underline"
                 >
                   Lihat Pasien
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
                 <button
                   type="button"
                   disabled={seg.count === 0}
-                  onClick={() =>
-                    exportPatientsToXlsx(
-                      seg.patients,
-                      `Luminara_RFM_${seg.label.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`
-                    )
-                  }
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[var(--color-rule)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-40"
+                  onClick={() => {
+                    const fname = `Luminara_RFM_${seg.label.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`;
+                    exportPatientsToXlsx(seg.patients, fname);
+                    onNotify?.(`Berhasil mengekspor ${formatNumber(seg.count)} pasien (${seg.label}).`);
+                  }}
+                  className="btn-tactile inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[var(--color-rule)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-40"
                 >
                   <Download className="h-3 w-3" />
                   Excel

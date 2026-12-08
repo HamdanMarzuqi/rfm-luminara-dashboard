@@ -2,10 +2,10 @@ import { Download, ArrowUpRight } from 'lucide-react';
 import { formatIDR, formatNumber } from '../utils/formatters';
 import { exportPatientsToXlsx } from '../utils/rmeRfmParser';
 
-export default function StrategyPlaybook({ segmentStats, onSelectSegment }) {
+export default function StrategyPlaybook({ segmentStats, onSelectSegment, onNotify }) {
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
+      <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-hover)]">
           Panduan Operasional &amp; CRM Klinik
         </p>
@@ -32,7 +32,7 @@ export default function StrategyPlaybook({ segmentStats, onSelectSegment }) {
             </thead>
             <tbody className="divide-y divide-[var(--color-rule)]">
               {segmentStats.map((seg) => (
-                <tr key={seg.key} className="align-top hover:bg-[var(--color-paper)] transition-colors">
+                <tr key={seg.key} className="group align-top transition-colors duration-150 hover:bg-[var(--color-paper)]">
                   <td className="py-3.5 pr-4">
                     <div className="flex items-center gap-2">
                       <span
@@ -96,21 +96,22 @@ export default function StrategyPlaybook({ segmentStats, onSelectSegment }) {
                       <button
                         type="button"
                         onClick={() => onSelectSegment(seg.key)}
-                        className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-[var(--color-accent-hover)] hover:underline"
+                        className="btn-tactile inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-[var(--color-accent-hover)] hover:underline"
                       >
                         Daftar
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </button>
                       <button
                         type="button"
                         disabled={seg.count === 0}
-                        onClick={() =>
+                        onClick={() => {
                           exportPatientsToXlsx(
                             seg.patients,
                             `Luminara_RFM_${seg.label.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`
-                          )
-                        }
-                        className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-[var(--color-rule)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-40"
+                          );
+                          onNotify?.(`Berhasil mengekspor ${formatNumber(seg.count)} pasien (${seg.label}).`);
+                        }}
+                        className="btn-tactile inline-flex items-center gap-1 whitespace-nowrap rounded border border-[var(--color-rule)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-40"
                       >
                         <Download className="h-3 w-3" />
                         .xlsx

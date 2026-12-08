@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, Download, ArrowUpDown, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { Search, Download, ArrowUpDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
 import { RFM_SEGMENTS, RFM_SEGMENT_MAP, exportPatientsToXlsx } from '../utils/rmeRfmParser';
 import { formatIDR, formatDateID, formatNumber } from '../utils/formatters';
 
@@ -11,6 +11,7 @@ export default function PatientTable({
   selectedSegment,
   onChangeSegment,
   onSelectPatient,
+  onNotify,
 }) {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('monetary_desc');
@@ -70,12 +71,13 @@ export default function PatientTable({
       ? activeSegmentMeta.label.replace(/[^a-zA-Z0-9]+/g, '_')
       : 'Semua_Segmen';
     exportPatientsToXlsx(filtered, `Luminara_RFM_${suffix}.xlsx`);
+    onNotify?.(`Berhasil mengekspor ${formatNumber(filtered.length)} pasien ke Excel.`);
   };
 
   return (
     <section className="space-y-4">
       {/* Segment filter bar */}
-      <div className="rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 sm:p-5">
+      <div className="soft-surface rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-semibold text-[var(--color-ink)]">
@@ -90,7 +92,7 @@ export default function PatientTable({
             type="button"
             disabled={filtered.length === 0}
             onClick={handleExport}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] disabled:opacity-50"
+            className="btn-tactile inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-accent)] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[var(--color-accent-hover)] disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             Ekspor Excel ({formatNumber(filtered.length)})
@@ -102,9 +104,9 @@ export default function PatientTable({
           <button
             type="button"
             onClick={() => handleSegmentClick('ALL')}
-            className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
               selectedSegment === 'ALL'
-                ? 'bg-[var(--color-ink)] text-white'
+                ? 'bg-[var(--color-ink)] text-white shadow-xs'
                 : 'border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-soft)] hover:border-[var(--color-accent)]'
             }`}
           >
@@ -118,9 +120,9 @@ export default function PatientTable({
                 key={seg.key}
                 type="button"
                 onClick={() => handleSegmentClick(seg.key)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`btn-tactile inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
                   active
-                    ? 'text-white'
+                    ? 'text-white shadow-xs'
                     : 'border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-soft)] hover:border-[var(--color-accent)]'
                 }`}
                 style={active ? { backgroundColor: seg.color } : undefined}
@@ -137,7 +139,8 @@ export default function PatientTable({
         {/* Active segment strategy callout */}
         {activeSegmentMeta && (
           <div
-            className="mt-4 rounded-xl border px-4 py-3 text-xs"
+            key={activeSegmentMeta.key}
+            className="soft-fade-in mt-4 rounded-xl border px-4 py-3 text-xs"
             style={{
               backgroundColor: activeSegmentMeta.softBg,
               borderColor: activeSegmentMeta.border,
@@ -161,8 +164,21 @@ export default function PatientTable({
                 setPage(1);
               }}
               placeholder="Cari nama pasien, No. Rekam Medis, dokter, atau diagnosa..."
-              className="w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] py-2 pl-9 pr-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft w-full rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] py-2 pl-9 pr-9 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]"
             />
+            {search && (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                onClick={() => {
+                  setSearch('');
+                  setPage(1);
+                }}
+                className="btn-tactile absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--color-muted)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <ArrowUpDown className="h-4 w-4 shrink-0 text-[var(--color-muted)]" />
@@ -172,7 +188,7 @@ export default function PatientTable({
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-xs font-medium text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none"
+              className="input-soft rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-paper)] px-3 py-2 text-xs font-medium text-[var(--color-ink)]"
             >
               <option value="monetary_desc">Monetary Tertinggi</option>
               <option value="monetary_asc">Monetary Terendah</option>
@@ -186,7 +202,7 @@ export default function PatientTable({
       </div>
 
       {/* Patient Data Table */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)]">
+      <div className="soft-surface overflow-hidden rounded-2xl border border-[var(--color-rule)] bg-[var(--color-surface)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] border-collapse text-left text-sm">
             <thead>
@@ -216,7 +232,7 @@ export default function PatientTable({
                     <tr
                       key={p.rm}
                       onClick={() => onSelectPatient(p)}
-                      className="cursor-pointer transition-colors hover:bg-[var(--color-paper)]"
+                      className="group cursor-pointer transition-colors duration-150 hover:bg-[var(--color-paper)]"
                     >
                       <td className="tabular-nums-mono py-3 pl-4 pr-3 text-xs font-medium text-[var(--color-muted)]">
                         {p.rm}
@@ -258,7 +274,7 @@ export default function PatientTable({
                             e.stopPropagation();
                             onSelectPatient(p);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-[var(--color-rule)] px-2 py-1 text-[11px] font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+                          className="btn-tactile inline-flex items-center gap-1 rounded-md border border-[var(--color-rule)] bg-[var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink-soft)] group-hover:border-[var(--color-accent-border)] group-hover:bg-[var(--color-accent-soft)] group-hover:text-[var(--color-accent-hover)]"
                         >
                           <Eye className="h-3 w-3" />
                           Riwayat
@@ -283,7 +299,7 @@ export default function PatientTable({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-3 py-1.5 font-medium text-[var(--color-ink)] disabled:opacity-40"
+                className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-3 py-1.5 font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Sebelumnya
@@ -292,7 +308,7 @@ export default function PatientTable({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-3 py-1.5 font-medium text-[var(--color-ink)] disabled:opacity-40"
+                className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-[var(--color-rule-strong)] bg-[var(--color-surface)] px-3 py-1.5 font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] disabled:opacity-40"
               >
                 Berikutnya
                 <ChevronRight className="h-3.5 w-3.5" />
