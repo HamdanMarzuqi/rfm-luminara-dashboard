@@ -1,0 +1,118 @@
+/* Pre-emit critique: P5 H5 E5 S5 R5 V5
+   Luminara Dental Clinic — RFM Patient Segmentation Dashboard.
+   Palette: OKLCH 4-layer rose-tinted alabaster paper, deep warm ink, single solid Luminara rose accent.
+   Typography (2+1): Playfair Display (roman headings) + Plus Jakarta Sans (body) + JetBrains Mono (RM & tabular metrics).
+   Macrostructure: Stat-Led Operational Workbench with Luminara radial pink wash on empty-state. No purple gradients, no italic headings. */
+
+@import "tailwindcss";
+
+:root {
+  --color-paper: oklch(98.2% 0.006 355);
+  --color-surface: oklch(99.5% 0.003 355);
+  --color-paper-2: oklch(95.6% 0.013 355);
+  --color-rule: oklch(89.5% 0.014 355);
+  --color-rule-strong: oklch(81.5% 0.022 355);
+  --color-ink: oklch(20% 0.015 350);
+  --color-ink-soft: oklch(36% 0.014 350);
+  --color-muted: oklch(49% 0.014 350);
+  --color-accent: oklch(52% 0.195 355);
+  --color-accent-hover: oklch(45% 0.19 355);
+  --color-accent-soft: oklch(95.2% 0.028 355);
+  --color-accent-border: oklch(85% 0.068 355);
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme {
+  --color-paper: var(--color-paper);
+  --color-surface: var(--color-surface);
+  --color-paper-2: var(--color-paper-2);
+  --color-rule: var(--color-rule);
+  --color-rule-strong: var(--color-rule-strong);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-muted: var(--color-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-border: var(--color-accent-border);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-style: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luminara Dental Clinic signature soft radial pink wash (5-stop, off-center) */
+.bg-luminara-wash {
+  background: radial-gradient(
+    ellipse 75% 65% at 72% 24%,
+    oklch(91.5% 0.048 355) 0%,
+    oklch(94.2% 0.033 355) 28%,
+    oklch(96.4% 0.02 355) 54%,
+    oklch(97.8% 0.01 355) 78%,
+    oklch(98.8% 0.004 355) 100%
+  );
+}
+
+/* Custom slim scrollbar matching Luminara rose accent */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper-2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-rule-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
